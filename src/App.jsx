@@ -1,197 +1,209 @@
-import { useEffect, useState } from 'react'
-import './App.css'
-import 'bootstrap/dist/css/bootstrap.min.css'
-import {nanoid} from 'nanoid'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { nanoid } from 'nanoid'
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
+import { faBars, faXmark } from '@fortawesome/free-solid-svg-icons'
 import AddGame from './components/AddGame'
 import Game from './components/Game'
-import _ from 'lodash'
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
-import { faSearch } from '@fortawesome/free-solid-svg-icons'
+import { cleanFilters, filterGames, options, readGames, writeGames } from './lib/games'
+import './App.css'
+
+const EMPTY_FILTERS = { keywords: '', releaseYear: '', genre: '', developer: '' }
 
 function App() {
+  const [games, setGames] = useState(readGames)
+  const [filters, setFilters] = useState(EMPTY_FILTERS)
+  const [showButtons, setShowButtons] = useState(false)
+  const [showSearch, setShowSearch] = useState(false)
+  const [storageError, setStorageError] = useState(false)
+  const searchToggle = useRef(null)
+  const editToggle = useRef(null)
 
-  const [allGames, setAllGames] = useState([]);
-  const [searchResults, setSearchResults] = useState([]);
-  const [keywords, setKeywords] = useState('');
-  const [releaseYear, setReleaseYear] = useState('');
-  const [genre, setGenre] = useState('');
-  const [developer, setDeveloper] = useState('');
-  const [showButtons, setShowButtons] = useState(false);
-  const [showSearch, setShowSearch] = useState(false);
+  const results = useMemo(() => filterGames(games, filters), [games, filters])
+  const releaseYears = useMemo(() => options(games, 'releaseYear', { numeric: true }), [games])
+  const genres = useMemo(() => options(games, 'genre'), [games])
+  const developers = useMemo(() => options(games, 'developer'), [games])
+  const hasFilters = Object.values(filters).some(Boolean)
+  const collectionCount = `${games.length} ${games.length === 1 ? 'game' : 'games'}`
 
-const games = [{
-  id: nanoid(),
-  title: 'Glover',
-  platform: 'N64',
-  genre: 'Platformer',
-  releaseYear: 1998,
-  developer: 'Interactive Studios',
-  cover: 'images/glover.jpg'
-}, {
-  id: nanoid(),
-  title: 'The Legend of Zelda: Ocarina of Time',
-  platform: 'N64',
-  genre: 'Action-Adventure',
-  releaseYear: 1998,
-  developer: 'Nintendo',
-  cover: 'images/oot.jpg'
-}, {
-  id: nanoid(),
-  title: 'Gex-64: Enter the Gecko',
-  platform: 'N64',
-  genre: 'Platformer',
-  releaseYear: 1995,
-  developer: 'Crystal Dynamics',
-  cover: 'images/gex64.jpg'
-}, {
-  id: nanoid(),
-  title: 'Silent Hill',
-  platform: 'PSX',
-  genre: 'Horror',
-  releaseYear: 1999,
-  developer: 'Konami',
-  cover: 'images/silent-hill.png'
-}, {
-  id: nanoid(),
-  title: 'Castlevania: Symphony of the Night',
-  platform: 'PSX',
-  genre: 'Action-Adventure',
-  releaseYear: 1997,
-  developer: 'Konami',
-  cover: 'images/sotn.png'
-}, {
-  id: nanoid(),
-  title: 'Phantasy Star II',
-  platform: 'Genesis',
-  genre: 'RPG',
-  releaseYear: 1989,
-  developer: 'Sega',
-  cover: 'images/phs2.png'
-}, {
-  id: nanoid(),
-  title: 'Super Mario World',
-  platform: 'SNES',
-  genre: 'Platformer',
-  releaseYear: 1990,
-  developer: 'Nintendo',
-  cover: 'images/super-metroid.jpg'
-}, {
-  id: nanoid(),
-  title: 'Super Mario Bros. 3',
-  platform: 'NES',
-  genre: 'Action',
-  releaseYear: 1984,
-  developer: 'Nintendo',
-  cover: 'images/smb3.jpg'
-}]
-
-useEffect(() => {
-    const stored = JSON.parse(localStorage.getItem('games'));
-    stored ? saveGames(stored) : saveGames(games);
-}, []);
-
-const saveGames = (games) => {
-  setAllGames(games);
-  setSearchResults(games);
-  localStorage.setItem('games', JSON.stringify(games));
-}
-
-const addGame = (newGame) => saveGames([...allGames, newGame]);
-
-const removeGame = (gameToDelete) => saveGames(allGames.filter(g => g.id !== gameToDelete.id));
-
-const updateGame = (updatedGame) => saveGames(allGames.map(g => g.id === updatedGame.id ? updatedGame : g));
-
-const searchGames = () => {
-  let results = allGames;
-
-  if (keywords) {
-    const key = keywords.toLowerCase();
-    results = results.filter(g => g.title.toLowerCase().includes(key));
+  const saveGames = (next) => {
+    setGames(next)
+    setStorageError(!writeGames(next))
+    // A filter whose only matching game disappeared must not stay applied while its select shows "All".
+    setFilters(current => cleanFilters(current, next))
   }
 
-if (releaseYear) results = results.filter(g => g.releaseYear === parseInt(releaseYear));
-    if (genre) results = results.filter(g => g.genre === genre);
-    if (developer) results = results.filter(g => g.developer === developer);
+  const addGame = (newGame) => {
+    saveGames([...games, { ...newGame, id: nanoid() }])
+    // Do not leave the new card hidden behind filters it does not match.
+    if (filterGames([newGame], filters).length === 0) setFilters(EMPTY_FILTERS)
+  }
 
-  setSearchResults(results);
-};
+  const removeGame = (game) => {
+    if (!window.confirm(`Delete "${game.title}" from your collection?`)) return
+    saveGames(games.filter(g => g.id !== game.id))
+    editToggle.current?.focus()
+  }
 
+  const updateGame = (updatedGame) => {
+    saveGames(games.map(g => (g.id === updatedGame.id ? updatedGame : g)))
+  }
 
+  const updateFilter = (field) => (event) => {
+    setFilters(current => ({ ...current, [field]: event.target.value }))
+  }
 
-return (
-  <div className="app-layout">
-    
-    {/* Toggle button for mobile */}
-    <button 
-      className="toggle-search-btn btn btn-primary d-md-none"
-      onClick={() => setShowSearch(prev => !prev)}
-    >
-      &#9776;
-    </button>
+  const focusToggle = useCallback(() => requestAnimationFrame(() => searchToggle.current?.focus()), [])
 
-    {/* Sidebar Search Panel */}
-    <div className={`search-sidebar ${showSearch ? 'open' : ''}`}>
-      <div className='card p-3 mb-4 shadow-sm' id='searchGames'>
-        <h3 className='mb-3'>Search Games</h3>
-        <div className="row g-3">
+  const closeSearch = () => {
+    setShowSearch(false)
+    focusToggle()
+  }
 
-          <div className="col-12">
-            <label htmlFor="txtKeywords">Search by Title</label>
-            <input type="text" className='form-control' placeholder='Enter Game Title' onChange={(e) => setKeywords(e.currentTarget.value)} value={keywords} />
-          </div>
+  useEffect(() => {
+    if (!showSearch) return
+    const closeOnEscape = (event) => {
+      if (event.key !== 'Escape') return
+      setShowSearch(false)
+      focusToggle()
+    }
+    window.addEventListener('keydown', closeOnEscape)
+    return () => window.removeEventListener('keydown', closeOnEscape)
+  }, [showSearch, focusToggle])
 
-          <div className="col-12">
-            <label htmlFor="selYear">Select Release Year</label>
-            <select value={releaseYear} onChange={ (e) => setReleaseYear(e.currentTarget.value)} className='form-select' id="selYear">
-              <option value=''>Select Release Year</option>
-              {_(allGames).map(game => game.releaseYear).sort().uniq().map(year => <option key={year} value={year}>{year}</option>).value()}
-            </select>
-          </div>
+  // The drawer only exists on narrow screens; close it when the window grows past that breakpoint.
+  useEffect(() => {
+    const wide = window.matchMedia('(min-width: 768px)')
+    const onChange = () => {
+      if (wide.matches) setShowSearch(false)
+    }
+    wide.addEventListener('change', onChange)
+    return () => wide.removeEventListener('change', onChange)
+  }, [])
 
-          <div className="col-12">
-            <label htmlFor="txtGenre">Select Genre</label>
-            <select value={genre} onChange={ (e) => setGenre(e.currentTarget.value)} className='form-select' id="txtGenre">
-              <option value=''>Select Genre</option>
-              {_(allGames).map(game => game.genre).sort().uniq().map(genre => <option key={genre} value={genre}>{genre}</option>).value()}
-            </select>
-          </div>
+  return (
+    <div className="app-shell">
+      <header className="app-header">
+        <h1>Vidya Storage</h1>
+        <p>Your retro game shelf</p>
+      </header>
 
-          <div className="col-12">
-            <label htmlFor="txtDeveloper">Select Developer</label>
-            <select value={developer} onChange={ (e) => setDeveloper(e.currentTarget.value)} className='form-select' id="txtDeveloper">
-              <option value=''>Select Developer</option>
-              {_(allGames).map(game => game.developer).sort().uniq().map(developer => <option key={developer} value={developer}>{developer}</option>).value()}
-            </select>
-          </div>
+      <p className="storage-warning" role="status">
+        {storageError ? 'Changes are kept for this session only: the browser could not save them.' : ''}
+      </p>
 
-          <div className="col-12 text-end">
-            <button type='button' className='btn btn-primary btn-lg w-100' onClick={searchGames}>
-              Search Games <FontAwesomeIcon icon={faSearch}/>
+      <div className="app-layout">
+        <button
+          type="button"
+          ref={searchToggle}
+          className="toggle-search-btn d-md-none"
+          aria-expanded={showSearch}
+          aria-controls="search-panel"
+          inert={showSearch}
+          onClick={() => setShowSearch(open => !open)}
+        >
+          <FontAwesomeIcon icon={faBars} /> Search
+        </button>
+
+        <aside
+          id="search-panel"
+          className={`search-sidebar ${showSearch ? 'open' : ''}`}
+          aria-label="Search games"
+          role={showSearch ? 'dialog' : undefined}
+          aria-modal={showSearch ? 'true' : undefined}
+        >
+          <form className="search-panel" onSubmit={(event) => event.preventDefault()}>
+            <div className="d-flex justify-content-between align-items-center mb-3">
+              <h2 className="mb-0 retro-title">Search Games</h2>
+              <button type="button" className="icon-btn d-md-none" aria-label="Close search" onClick={closeSearch}>
+                <FontAwesomeIcon icon={faXmark} />
+              </button>
+            </div>
+
+            <div className="row g-3">
+              <div className="col-12">
+                <label htmlFor="search-title">Search by title</label>
+                <input
+                  id="search-title"
+                  type="search"
+                  className="form-control"
+                  placeholder="Enter game title"
+                  value={filters.keywords}
+                  onChange={updateFilter('keywords')}
+                />
+              </div>
+
+              <div className="col-12">
+                <label htmlFor="search-year">Release year</label>
+                <select id="search-year" className="form-select" value={filters.releaseYear} onChange={updateFilter('releaseYear')}>
+                  <option value="">All years</option>
+                  {releaseYears.map(year => <option key={year} value={year}>{year}</option>)}
+                </select>
+              </div>
+
+              <div className="col-12">
+                <label htmlFor="search-genre">Genre</label>
+                <select id="search-genre" className="form-select" value={filters.genre} onChange={updateFilter('genre')}>
+                  <option value="">All genres</option>
+                  {genres.map(genre => <option key={genre} value={genre}>{genre}</option>)}
+                </select>
+              </div>
+
+              <div className="col-12">
+                <label htmlFor="search-developer">Developer</label>
+                <select id="search-developer" className="form-select" value={filters.developer} onChange={updateFilter('developer')}>
+                  <option value="">All developers</option>
+                  {developers.map(developer => <option key={developer} value={developer}>{developer}</option>)}
+                </select>
+              </div>
+
+              <div className="col-12">
+                <button type="button" className="retro-btn w-100" onClick={() => setFilters(EMPTY_FILTERS)} disabled={!hasFilters}>
+                  Clear filters
+                </button>
+              </div>
+            </div>
+          </form>
+        </aside>
+
+        {showSearch && (
+          <button
+            type="button"
+            className="sidebar-backdrop d-md-none"
+            aria-hidden="true"
+            tabIndex={-1}
+            onClick={closeSearch}
+          />
+        )}
+
+        <main className="main-content" inert={showSearch}>
+          <AddGame addGame={addGame} genres={genres} developers={developers} />
+
+          <div className="d-flex justify-content-between align-items-center mb-3" id="allGames">
+            <h2>
+              Current Games <span className="game-count">{hasFilters ? `${results.length} of ${games.length}` : collectionCount}</span>
+            </h2>
+            <button ref={editToggle} type="button" className="btn btn-warning" aria-pressed={showButtons} onClick={() => setShowButtons(open => !open)}>
+              {showButtons ? 'Done' : 'Edit Games'}
             </button>
           </div>
 
-        </div>
+          {results.length === 0 ? (
+            <p className="empty-state">
+              {games.length === 0
+                ? 'Your collection is empty. Add a game above to get started.'
+                : 'No games match these filters.'}
+            </p>
+          ) : (
+            <div className="games-grid">
+              {results.map(game => (
+                <Game key={game.id} game={game} removeGame={removeGame} updateGame={updateGame} showButtons={showButtons} />
+              ))}
+            </div>
+          )}
+        </main>
       </div>
     </div>
-
-    {/* Main Content */}
-    <div className="main-content">
-      <AddGame addGame={addGame}/>
-      <div className="d-flex justify-content-between align-items-center mb-3" id='allGames'>
-        <h2>Current Games</h2>
-        <button className='btn btn-warning' onClick={() => setShowButtons(prev => !prev)}>Edit Games</button>
-      </div>
-
-      <div className='games-grid'>
-        {searchResults.map(game => (
-          <Game key={game.id} game={game} removeGame={removeGame} updateGame={updateGame} showButtons={showButtons}/>
-        ))}
-      </div>
-    </div>
-
-  </div>
-);
+  )
 }
 
 export default App

@@ -1,19 +1,18 @@
-@import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap');
+:root {
+  color-scheme: dark;
+}
 
 /* -----------------------------------------------------
    GLOBAL STYLES
 ----------------------------------------------------- */
 
-body, h2, h3, .list-group-item, label, input, select, button {
-  color: #f8f8f8 !important;
-}
-
 body {
   font-family: 'Press Start 2P', monospace;
-  padding-bottom: 50px;
-  background: radial-gradient(circle at center, #4a4a4a 0%, #0a0a0a 100%);
+  margin: 0;
+  background: radial-gradient(circle at top, #3a3a3a 0%, #0a0a0a 70%);
   background-attachment: fixed;
   text-shadow: 1px 1px 0 #000;
+  color: #f8f8f8;
 }
 
 body::after {
@@ -22,98 +21,197 @@ body::after {
   position: fixed;
   inset: 0;
   background: repeating-linear-gradient(
-    rgba(255,255,255,0.02) 0px,
-    rgba(255,255,255,0.02) 1px,
+    rgba(255, 255, 255, 0.02) 0px,
+    rgba(255, 255, 255, 0.02) 1px,
     transparent 3px,
     transparent 5px
   );
   z-index: 9999;
 }
 
-h2, h3, .retro-title {
+.app-shell {
+  max-width: 1600px;
+  margin: 0 auto;
+  padding: 24px 20px 60px;
+}
+
+.app-header {
+  margin: 0 0 24px;
+}
+
+.app-header h1 {
+  margin: 0 0 10px;
+  font-size: clamp(1.3rem, 3vw, 2rem);
+  color: #ff6b6b;
+  text-shadow: 2px 2px #000, 0 0 10px #ff4444cc;
+  letter-spacing: 2px;
+}
+
+.app-header p {
+  margin: 0;
+  font-size: 0.7rem;
+  color: #b4b4b4;
+}
+
+h2,
+h3 {
   color: #ff6b6b;
   text-shadow: 2px 2px #000, 0 0 10px #ff4444cc;
   letter-spacing: 2px;
   margin-bottom: 20px;
 }
 
+h2 {
+  font-size: 1.4rem;
+  margin-bottom: 0;
+}
+
 .retro-title {
   font-size: 1.3rem;
+}
+
+.game-count {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 4px 10px;
+  border: 2px solid #555;
+  border-radius: 999px;
+  background: #1b1b1b;
+  color: #e8e8e8;
+  font-family: system-ui, sans-serif;
+  font-size: 0.8rem;
+  letter-spacing: 0;
+  vertical-align: middle;
+  white-space: nowrap;
+}
+
+.storage-warning,
+.form-error {
+  color: #ffd166;
+  font-size: 0.7rem;
+  line-height: 1.6;
+  margin: 0;
+}
+
+.storage-warning:not(:empty),
+.form-error:not(:empty) {
+  margin-bottom: 16px;
+}
+
+.empty-state {
+  font-size: 0.75rem;
+  line-height: 1.8;
+  color: #b4b4b4;
+  padding: 32px 0;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
 }
 
 /* -----------------------------------------------------
    PANELS (Search & Add Game)
 ----------------------------------------------------- */
 
-#searchGames,
+.search-panel,
 .retro-panel {
   background: #1b1b1b;
   border: 3px solid #888;
   border-radius: 12px;
-  margin-right: 10px;
   padding: 20px;
   box-shadow: 0 0 25px #ff4f4f33, inset 0 0 10px #000;
 }
 
 .retro-panel {
   padding: 25px;
+  margin-bottom: 24px;
 }
 
-/* Labels */
-#searchGames label,
 .retro-label {
+  display: block;
+  margin-bottom: 6px;
   font-size: 0.7rem;
   text-transform: uppercase;
   color: #f0f0f0;
 }
 
-/* Form Controls */
-#searchGames .form-control,
-#searchGames .form-select,
+.search-panel .form-control,
+.search-panel .form-select,
 .retro-input {
-  background: #0d0d0d !important;
-  border: 2px solid #777 !important;
-  color: #fff !important;
+  background: #0d0d0d;
+  border: 2px solid #777;
+  color: #fff;
   font-size: 0.7rem;
-  padding: 6px;
+  padding: 8px;
 }
 
-#searchGames .form-control:focus,
-#searchGames .form-select:focus,
+.search-panel .form-control::placeholder {
+  color: #8a8a8a;
+}
+
+.search-panel .form-control:focus,
+.search-panel .form-select:focus,
 .retro-input:focus {
-  border-color: #ff6b6b !important;
+  background: #0d0d0d;
+  border-color: #ff6b6b;
+  color: #fff;
   box-shadow: 0 0 10px #ff6b6b88;
 }
 
-/* Buttons */
-#searchGames button,
-.retro-btn,
-.game-card button {
-  font-family: 'Press Start 2P', monospace;
+.retro-input[type="file"]::file-selector-button {
+  font-family: inherit;
+  font-size: 0.65rem;
+  background: #ff4f4f;
+  color: #fff;
+  border: 2px solid #b30000;
+  border-radius: 4px;
+  padding: 6px 10px;
+  margin-right: 10px;
+  cursor: pointer;
+}
+
+.retro-btn {
+  font-family: inherit;
+  font-size: 0.8rem;
   background: #ff4f4f;
   border: 3px solid #b30000;
-  color: white;
+  color: #fff;
   border-radius: 6px;
-  transition: 0.2s;
+  padding: 10px 20px;
+  transition: background 0.2s, transform 0.2s;
   box-shadow: 0 0 10px #ff4f4f55;
   cursor: pointer;
 }
 
-#searchGames button,
-.retro-btn {
-  font-size: 0.8rem;
-  padding: 10px 20px;
-}
-
-.game-card button {
-  font-size: 0.7rem;
-  padding: 6px 10px;
-}
-
-#searchGames button:hover,
-.retro-btn:hover {
+.retro-btn:hover:not(:disabled) {
   background: #ff7b7b;
   transform: translateY(-2px);
+}
+
+.retro-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  background: transparent;
+  border: 2px solid #777;
+  border-radius: 6px;
+  color: #f8f8f8;
+  cursor: pointer;
 }
 
 /* -----------------------------------------------------
@@ -123,7 +221,7 @@ h2, h3, .retro-title {
 .games-grid {
   display: grid;
   gap: 1.5rem;
-  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
 }
 
 .game-card-wrapper {
@@ -131,19 +229,18 @@ h2, h3, .retro-title {
   justify-content: center;
 }
 
-.game-card,
-.game-card * {
-  background-color: #1a1a1a !important;
-  color: #f8f8f8 !important;
-}
-
 .game-card {
-  width: 200px;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  width: 100%;
+  max-width: 260px;
+  background: #1a1a1a;
+  color: #f8f8f8;
   border: 3px solid #888;
   border-radius: 10px;
   overflow: hidden;
-  position: relative;
-  transition: transform .2s ease, box-shadow .2s ease;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
   box-shadow: 0 0 15px #000, inset 0 0 10px #000;
 }
 
@@ -152,73 +249,118 @@ h2, h3, .retro-title {
   box-shadow: 0 0 20px #ff4f4f55, inset 0 0 10px #000;
 }
 
-.card-img-overlay {
-  pointer-events: none;
+.game-card .list-group {
+  flex: 1 1 auto;
 }
 
 .game-card .list-group,
 .game-card .list-group-item,
 .game-card .card-footer {
-  background: #0f0f0f !important;
-  border-color: #444 !important;
+  background: #0f0f0f;
+  border-color: #444;
 }
 
 .game-card .list-group-item {
-  border: none !important;
+  border: none;
+  border-top: 1px solid #444;
   font-size: 0.7rem;
-  line-height: 1.2;
+  line-height: 1.4;
+  color: #f8f8f8;
+}
+
+.game-card .game-title {
+  font-weight: 700;
+  min-height: 3.6em;
+}
+
+.game-card .game-title h3 {
+  margin: 0;
+  font-size: inherit;
+  line-height: inherit;
+  font-weight: inherit;
+  letter-spacing: 0;
+  color: inherit;
+  text-shadow: none;
 }
 
 .game-card .card-footer {
-  border-top: 1px solid #444 !important;
-  position: relative;
-  z-index: 10;
+  border-top: 1px solid #444;
+}
+
+.game-card .form-control,
+.game-card .form-select {
+  font-size: 0.7rem;
 }
 
 /* -----------------------------------------------------
-   CONSOLE-SPECIFIC OVERLAYS
+   ARTWORK: CARTRIDGE + COVER OVERLAY
 ----------------------------------------------------- */
 
-img {
-  max-width: 100%;
+.game-media {
+  position: relative;
+  background: #0d0d0d;
+  overflow: hidden;
 }
 
-.PSX {
-  position: relative !important;
-  padding: 0 !important;
-  background-color: transparent !important;
+.cartridge-img {
+  display: block;
+  width: 100%;
+  height: auto;
 }
 
-.N64 {
-  width: 42%;
-  height: 20%;
-  left: 29% !important;
-  top: 4.5% !important;
-  padding: 0 !important;
+.cover-img {
+  position: absolute;
+  object-fit: cover;
+  border-radius: 4px;
 }
 
-.NES {
-  width: 44%;
-  height: 30%;
-  left: 41% !important;
-  top: 1.5% !important;
-  padding: 0 !important;
+/* Percentages map the cover onto the transparent label window of each cartridge. */
+.cover-N64 {
+  left: 28.8%;
+  top: 12.2%;
+  width: 42.2%;
+  height: 75.9%;
 }
 
-.Genesis {
-  width: 68%;
-  height: 30%;
-  left: 16% !important;
-  top: 1.5% !important;
-  padding: 0 !important;
+.cover-SNES {
+  left: 21.2%;
+  top: 6.2%;
+  width: 57.7%;
+  height: 36.4%;
 }
 
-.SNES {
-  width: 57%;
-  height: 10%;
-  left: 22% !important;
-  top: 1% !important;
-  padding: 0 !important;
+.cover-NES {
+  left: 40.9%;
+  top: 1.7%;
+  width: 53%;
+  height: 64%;
+}
+
+.cover-Genesis {
+  left: 16.2%;
+  top: 2.5%;
+  width: 67.7%;
+  height: 82.3%;
+}
+
+.game-media.disc {
+  aspect-ratio: 1 / 1;
+}
+
+.cover-disc {
+  inset: 4%;
+  width: 92%;
+  height: 92%;
+  object-fit: contain;
+}
+
+.cover-fallback {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-size: 0.65rem;
+  color: #b4b4b4;
 }
 
 /* -----------------------------------------------------
@@ -228,17 +370,42 @@ img {
 .app-layout {
   display: flex;
   gap: 20px;
+  align-items: flex-start;
 }
 
 .search-sidebar {
-  width: 280px;
-  transition: transform 0.3s ease-in-out;
-  margin-top: 45px;
-  margin-left: 10px;
+  flex: 0 0 280px;
+  position: sticky;
+  top: 20px;
 }
 
 .main-content {
   flex: 1;
+  min-width: 0;
+}
+
+.toggle-search-btn {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  align-self: flex-start;
+  font-family: inherit;
+  font-size: 0.75rem;
+  background: #1b1b1b;
+  border: 3px solid #888;
+  border-radius: 8px;
+  color: #f8f8f8;
+  padding: 10px 16px;
+  cursor: pointer;
+}
+
+.sidebar-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 999;
+  border: 0;
+  background: rgba(0, 0, 0, 0.65);
+  cursor: pointer;
 }
 
 /* -----------------------------------------------------
@@ -263,37 +430,83 @@ img {
 }
 
 /* -----------------------------------------------------
+   FOCUS & MOTION
+----------------------------------------------------- */
+
+:focus-visible,
+.btn:focus-visible,
+.icon-btn:focus-visible {
+  outline: 3px solid #ffd166;
+  outline-offset: 2px;
+  box-shadow: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+    animation: none !important;
+  }
+
+  .game-card:hover {
+    transform: none;
+  }
+}
+
+/* -----------------------------------------------------
    MOBILE
 ----------------------------------------------------- */
 
-@media (max-width: 768px) {
-  .search-sidebar {
-    position: fixed;
-    top: 0;
-    left: 0;
-    height: 100%;
-    background: white;
-    z-index: 999;
-    padding: 20px;
-    box-shadow: 2px 0 10px rgba(0,0,0,0.2);
-    transform: translateX(-100%);
-  }
-
-  .search-sidebar.open {
-    transform: translateX(0);
-  }
-
-  .toggle-search-btn {
-    margin-bottom: 15px;
+@media (max-width: 767.98px) {
+  .app-shell {
+    padding: 16px 12px 48px;
   }
 
   .app-layout {
     flex-direction: column;
+    gap: 14px;
   }
-}
 
-@media (min-width: 1400px) {
-  .games-grid {
-    grid-template-columns: repeat(5, 1fr);
+  .search-sidebar {
+    position: fixed;
+    inset: 0 auto 0 0;
+    width: min(320px, 88vw);
+    z-index: 1000;
+    padding: 14px;
+    background: #111;
+    overflow-y: auto;
+    transform: translateX(-105%);
+    visibility: hidden;
+    transition: transform 0.25s ease-in-out, visibility 0.25s;
+    flex: none;
+  }
+
+  .search-sidebar.open {
+    transform: none;
+    visibility: visible;
+  }
+
+  body:has(.search-sidebar.open) {
+    overflow: hidden;
+  }
+
+  .icon-btn {
+    flex: 0 0 44px;
+    width: 44px;
+    height: 44px;
+  }
+
+  .game-card .card-footer .btn {
+    padding: 0.75rem 0.9rem;
+    font-size: 0.75rem;
+  }
+
+  .main-content {
+    width: 100%;
+  }
+
+  .game-card {
+    max-width: none;
   }
 }
